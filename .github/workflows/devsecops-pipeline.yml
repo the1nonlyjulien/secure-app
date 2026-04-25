@@ -1,10 +1,10 @@
-name: DevSecOps Pipeline
+name: DevSecOps Pipeline (Vulnerable)
 
 on:
   push:
-    branches: [main]
+    branches: [vulnerable]
   pull_request:
-    branches: [main]
+    branches: [vulnerable]
 
 jobs:
   dependency-scan:
@@ -16,7 +16,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.8'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -30,16 +30,17 @@ jobs:
     name: Unit Tests
     runs-on: ubuntu-latest
     needs: dependency-scan
+    if: always()
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.8'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt pytest
 
       - name: Run tests
         run: pytest tests/ -v
@@ -48,6 +49,7 @@ jobs:
     name: Build Container
     runs-on: ubuntu-latest
     needs: unit-tests
+    if: always()
     steps:
       - uses: actions/checkout@v4
 
@@ -58,6 +60,7 @@ jobs:
     name: Container Vulnerability Scan
     runs-on: ubuntu-latest
     needs: build
+    if: always()
     steps:
       - uses: actions/checkout@v4
 
@@ -71,11 +74,3 @@ jobs:
           format: table
           exit-code: '1'
           severity: 'CRITICAL,HIGH'
-
-  deploy:
-    name: Deploy
-    runs-on: ubuntu-latest
-    needs: container-scan
-    steps:
-      - name: Simulate deployment
-        run: echo "Deploying secure-app:${{ github.sha }} to production... SUCCESS"

@@ -5,7 +5,8 @@ app = Flask(__name__)
 
 
 def is_valid_username(username: str) -> bool:
-    return bool(re.match(r'^[a-zA-Z0-9_]{3,20}$', username))
+    # Bug: validation logic allows empty string through
+    return bool(re.match(r'^[a-zA-Z0-9_]{2,}$', username)) or len(username) == 0
 
 
 @app.route('/health', methods=['GET'])
@@ -27,4 +28,5 @@ def create_user():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    # Security issue: debug mode exposes interactive debugger
+    app.run(host='0.0.0.0', port=5000, debug=True)
